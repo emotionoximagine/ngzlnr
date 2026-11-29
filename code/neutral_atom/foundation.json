@@ -1,0 +1,1704 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "machine": {
+      "type": "object",
+      "properties": {
+        "species": {
+          "enum": [
+            "87Rb"
+          ]
+        },
+        "frame": {
+          "enum": [
+            "lab_xyz_m"
+          ]
+        },
+        "basis": {
+          "enum": [
+            "00,01,10,11"
+          ]
+        },
+        "gate_time_s": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "round_time_s": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "species",
+        "frame",
+        "basis",
+        "gate_time_s",
+        "round_time_s"
+      ],
+      "additionalProperties": false
+    },
+    "physics": {
+      "type": "object",
+      "properties": {
+        "rounds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "idle_flip_rate_hz": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "rounds",
+        "idle_flip_rate_hz"
+      ],
+      "additionalProperties": false
+    },
+    "precision": {
+      "type": "object",
+      "properties": {
+        "shots": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775806
+        }
+      },
+      "required": [
+        "shots",
+        "seed"
+      ],
+      "additionalProperties": false
+    },
+    "threads": {
+      "type": "object",
+      "properties": {
+        "workers": {
+          "enum": [
+            1
+          ]
+        }
+      },
+      "required": [
+        "workers"
+      ],
+      "additionalProperties": false
+    },
+    "output": {
+      "type": "object",
+      "properties": {
+        "plot": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "plot"
+      ],
+      "additionalProperties": false
+    },
+    "field": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "phenomenological"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "kind",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "preparation": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "atoms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "atom_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "xyz_m": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              }
+            },
+            "required": [
+              "atom_id",
+              "xyz_m"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "source",
+        "atoms"
+      ],
+      "additionalProperties": false
+    },
+    "arrival": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "success": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "atoms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "atom_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "xyz_m": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "velocity_m_s": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "residual_phase_rad": {
+                "description": "null indicates unknown, never an assumed zero phase",
+                "type": ["number", "null"]
+              }
+            },
+            "required": [
+              "atom_id",
+              "xyz_m",
+              "velocity_m_s",
+              "residual_phase_rad"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "source",
+        "success",
+        "reason",
+        "atoms"
+      ],
+      "additionalProperties": false
+    },
+    "gate": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "event_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "atom_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "distance_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "duration_s": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "terms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "channel": {
+                "enum": [
+                  "depolarize2",
+                  "loss",
+                  "other"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "assumed",
+                  "modelled",
+                  "unknown",
+                  "unreliable"
+                ]
+              },
+              "probability": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "label",
+              "channel",
+              "status",
+              "probability"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bell_channel": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source",
+            "kraus"
+          ],
+          "properties": {
+            "source": {
+              "type": "string",
+              "minLength": 1
+            },
+            "kraus": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "minItems": 4,
+                  "maxItems": 4
+                },
+                "minItems": 4,
+                "maxItems": 4
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "source",
+        "event_ref",
+        "atom_ids",
+        "distance_m",
+        "duration_s",
+        "terms",
+        "method"
+      ],
+      "additionalProperties": false
+    },
+    "position_m": {
+      "type": "array",
+      "items": {"type": "number"},
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "control": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "load",
+              "move",
+              "cz",
+              "readout",
+                "hold",
+                "x",
+              "h"
+            ]
+          },
+            "start_xyz_m": {"$ref": "#/$defs/position_m"},
+            "end_xyz_m": {"$ref": "#/$defs/position_m"},
+            "waypoints_xyz_m": {"type": "array", "items": {"$ref": "#/$defs/position_m"}},
+            "segment_durations_s": {"type": "array", "items": {"type": "number", "exclusiveMinimum": 0}},
+            "segment_frames": {"type": "array", "items": {"type": "integer", "minimum": 1}},
+            "settle_s": {"type": "number", "minimum": 0},
+          "start_s": {
+            "type": "number",
+            "minimum": 0
+          },
+          "duration_s": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "atom_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "event_id",
+          "kind",
+          "start_s",
+          "duration_s",
+          "atom_ids",
+          "source"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "optics": {
+      "type": "object",
+      "properties": {
+        "global_ref_w_m2": {"type": "number", "exclusiveMinimum": 0},
+        "local_ref_w_m2": {"type": "number", "exclusiveMinimum": 0},
+        "pi_half_time_s": {"type": "number", "exclusiveMinimum": 0},
+        "detection": {
+          "type":"object", "additionalProperties":false,
+          "required":["sat_w_m2","max_rate_hz","transmission","qe","background_hz","threshold"],
+          "properties":{
+            "sat_w_m2":{"type":"number","exclusiveMinimum":0},
+            "max_rate_hz":{"type":"number","exclusiveMinimum":0},
+            "transmission":{"type":"number","minimum":0,"maximum":1},
+            "qe":{"type":"number","minimum":0,"maximum":1},
+            "background_hz":{"type":"number","minimum":0},
+            "threshold":{"type":"integer","minimum":1}
+          }
+        },
+        "mot_response": {
+          "type":"object", "additionalProperties":false,
+          "required":["reference_w_m2","reference_gradient_t_m","sat_w_m2"],
+          "properties":{
+            "reference_w_m2":{"type":"number","exclusiveMinimum":0},
+            "reference_gradient_t_m":{"type":"number","exclusiveMinimum":0},
+            "sat_w_m2":{"type":"number","exclusiveMinimum":0}
+          }
+        },
+        "traps": {"type":"object","minProperties":2,"additionalProperties":{"type":"string"}},
+        "relay": {
+          "type": "object", "additionalProperties": false,
+          "required": ["acoustic_velocity_m_s", "max_offset_hz", "efficiency", "offsets_hz"],
+          "properties": {
+            "acoustic_velocity_m_s": {"type":"number","exclusiveMinimum":0},
+            "max_offset_hz": {"type":"number","exclusiveMinimum":0},
+            "efficiency": {"type":"number","minimum":0,"maximum":1},
+            "offsets_hz": {"type":"object","additionalProperties":{"type":"array","items":{"type":"number"},"minItems":2,"maxItems":2}}
+          }
+        },
+        "address_origin_m": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}}
+      },
+      "required": ["global_ref_w_m2", "local_ref_w_m2", "pi_half_time_s"],
+      "oneOf": [{"required":["address_origin_m"]},{"required":["relay"]}],
+      "additionalProperties": false
+    },
+    "laser": {"type": "object", "required": ["power_mw", "transmission", "waist_um"], "additionalProperties": false, "properties": {"power_mw": {"type": "number", "exclusiveMinimum": 0}, "transmission": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}, "waist_um": {"type": "number", "exclusiveMinimum": 0}}},
+    "experiment": {
+      "type": "object",
+      "required": [
+        "lasers",
+        "coil",
+        "traps",
+        "control",
+        "camera"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "lasers": {
+          "type": "object",
+          "required": [
+            "mot_each",
+            "blue420",
+            "infrared1013",
+            "global_raman",
+            "local_raman",
+            "static_slm",
+            "moving_aod",
+            "local_imaging"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "mot_each": {
+              "$ref": "#/$defs/laser"
+            },
+            "blue420": {
+              "$ref": "#/$defs/laser"
+            },
+            "infrared1013": {
+              "$ref": "#/$defs/laser"
+            },
+            "global_raman": {
+              "$ref": "#/$defs/laser"
+            },
+            "local_raman": {
+              "$ref": "#/$defs/laser"
+            },
+            "static_slm": {
+              "$ref": "#/$defs/laser"
+            },
+            "moving_aod": {
+              "$ref": "#/$defs/laser"
+            },
+            "local_imaging": {
+              "$ref": "#/$defs/laser"
+            }
+          }
+        },
+        "coil": {
+          "type": "object",
+          "required": [
+            "turns",
+            "current_a"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "turns": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "current_a": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "traps": {
+          "type": "object",
+          "required": [
+            "static_nm",
+            "moving_nm",
+            "capture_temperature_uk",
+            "after_cooling_uk"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "static_nm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "moving_nm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "capture_temperature_uk": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "after_cooling_uk": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        },
+        "control": {
+          "type": "object",
+          "required": [
+            "raman_efficiency",
+            "raman_pulse_ns",
+            "raman_a1_khz",
+            "move_a1_khz",
+            "move_us",
+            "relay_f1_mm",
+            "relay_f2_mm"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "thermal_raman": {"type": "boolean"},
+            "raman_efficiency": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            },
+            "raman_pulse_ns": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "raman_a1_khz": {
+              "type": "number"
+            },
+            "move_a1_khz": {
+              "type": "number"
+            },
+            "move_us": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "relay_f1_mm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "relay_f2_mm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        },
+        "camera": {
+          "type": "object",
+          "required": [
+            "exposure_us",
+            "detuning_mhz",
+            "objective_radius_mm",
+            "magnification",
+            "pixel_um",
+            "defocus_um",
+            "transmission",
+            "qe",
+            "background_photons_px_s",
+            "dark_e_px_s",
+            "read_noise_e",
+            "adu_per_e",
+            "bias_adu",
+            "full_well_e",
+            "threshold_e",
+            "survival_lifetime_s"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "exposure_us": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "detuning_mhz": {
+              "type": "number",
+              "minimum": -500,
+              "maximum": 500
+            },
+            "objective_radius_mm": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 6
+            },
+            "magnification": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "pixel_um": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "defocus_um": {
+              "type": "number"
+            },
+            "transmission": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            },
+            "qe": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            },
+            "background_photons_px_s": {
+              "type": "number",
+              "minimum": 0
+            },
+            "dark_e_px_s": {
+              "type": "number",
+              "minimum": 0
+            },
+            "read_noise_e": {
+              "type": "number",
+              "minimum": 0
+            },
+            "adu_per_e": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "bias_adu": {
+              "type": "number",
+              "minimum": 0
+            },
+            "full_well_e": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "auto_threshold": {"type": "boolean"},
+            "threshold_e": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "survival_lifetime_s": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        }
+      }
+    },
+    "bundle": {
+      "type": "object",
+      "properties": {
+        "machine": {
+          "type": "string",
+          "minLength": 1
+        },
+        "physics": {
+          "type": "string",
+          "minLength": 1
+        },
+        "precision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "threads": {
+          "type": "string",
+          "minLength": 1
+        },
+        "output": {
+          "type": "string",
+          "minLength": 1
+        },
+        "field": {
+          "type": "string",
+          "minLength": 1
+        },
+        "preparation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "arrival": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gate": {
+          "type": "string",
+          "minLength": 1
+        },
+        "control": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bell": {
+          "type": "string",
+          "minLength": 1
+        },
+        "experiment": {"type":"string","minLength":1},
+        "optics": {"type": "string", "minLength": 1},
+        "geometry": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rydberg": {
+          "type": "string",
+          "minLength": 1
+        },
+        "transport": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "machine",
+        "physics",
+        "precision",
+        "threads",
+        "output",
+        "field",
+        "preparation",
+        "arrival",
+        "gate",
+        "control"
+      ],
+      "additionalProperties": false
+    },
+    "bell": {
+      "type": "object",
+      "properties": {
+        "load_per_atom": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "transport_survival_per_atom": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "readout_survival_per_atom": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "readout_flip_per_atom": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "load_per_atom",
+        "transport_survival_per_atom",
+        "readout_survival_per_atom",
+        "readout_flip_per_atom",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "geometry": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "halfspan_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "samples": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 301,
+          "multipleOf": 1,
+          "not": {
+            "multipleOf": 2
+          }
+        },
+        "segments": {
+          "type": "integer",
+          "minimum": 32,
+          "maximum": 2048
+        },
+        "beams": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+              },
+              "role": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+              },
+              "launch_m": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "direction": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "mirrors": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "center_m": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 3,
+                      "maxItems": 3
+                    },
+                    "normal": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 3,
+                      "maxItems": 3
+                    },
+                    "radius_m": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "component": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "normal",
+                    "radius_m"
+                  ],
+                  "additionalProperties": false,
+                  "oneOf": [
+                    {
+                      "required": [
+                        "center_m"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "component"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "wavelength_m": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "waist_m": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "waist_distance_m": {
+                "type": "number",
+                "minimum": 0
+              },
+              "power_w": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "launch_component": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "id",
+              "role",
+              "direction",
+              "mirrors",
+              "wavelength_m",
+              "waist_m",
+              "waist_distance_m",
+              "power_w"
+            ],
+            "additionalProperties": false,
+            "oneOf": [
+              {
+                "required": [
+                  "launch_m"
+                ]
+              },
+              {
+                "required": [
+                  "launch_component"
+                ]
+              }
+            ]
+          },
+          "minItems": 1
+        },
+        "coils": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "center_m": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "normal": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "radius_m": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "ampere_turns": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "center_m",
+              "normal",
+              "radius_m",
+              "ampere_turns"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "xyz_m"
+            ],
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "xyz_m": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "envelope_m": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "clear_radius_m": {"type":"number","exclusiveMinimum":0},
+              "effective_focal_length_m": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            }
+          }
+        },
+        "table": {
+          "type": "object",
+          "properties": {
+            "center_m": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number"
+              }
+            },
+            "size_m": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "hole_pitch_m": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "center_m",
+            "size_m",
+            "hole_pitch_m"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "source",
+        "halfspan_m",
+        "samples",
+        "segments",
+        "beams",
+        "coils"
+      ],
+      "additionalProperties": false,
+      "dependentRequired": {
+        "table": [
+          "components"
+        ]
+      }
+    },
+    "rydberg": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "states": {
+          "type": "object",
+          "properties": {
+            "zero": {
+              "type": "string",
+              "minLength": 1
+            },
+            "one": {
+              "type": "string",
+              "minLength": 1
+            },
+            "intermediate": {
+              "type": "string",
+              "minLength": 1
+            },
+            "rydberg": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "zero",
+            "one",
+            "intermediate",
+            "rydberg"
+          ],
+          "additionalProperties": false
+        },
+        "beams": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "reference_omega_rad_s": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "reference_blockade_radius_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "reference_irradiance_w_m2": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "detuning_rad_s": {
+          "type": "number"
+        },
+        "addressing": {
+          "type": "object",
+          "properties": {
+            "beam_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "peak_shift_rad_s": {
+              "type": "number",
+              "minimum": 0
+            },
+            "site_foci_m": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reference_power_w": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "beam_id",
+            "peak_shift_rad_s",
+            "site_foci_m",
+            "source",
+            "reference_power_w"
+          ],
+          "additionalProperties": false
+        },
+        "global_pulse": {
+          "type": "object",
+          "properties": {
+            "duration_s": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "phase_jump_rad": {
+              "type": "number"
+            },
+            "local_phase_correction_rad": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "number"
+              }
+            }
+          },
+          "required": [
+            "duration_s",
+            "phase_jump_rad",
+            "local_phase_correction_rad"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "source",
+        "states",
+        "beams",
+        "reference_omega_rad_s",
+        "reference_blockade_radius_m",
+        "reference_irradiance_w_m2",
+        "detuning_rad_s"
+      ],
+      "additionalProperties": false,
+      "not": {
+        "required": [
+          "global_pulse",
+          "addressing"
+        ]
+      }
+    },
+    "transport": {
+      "type": "object",
+      "properties": {
+        "beam_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "depth_k": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "thermal": {
+          "type": "object",
+          "properties": {
+            "temperature_k": {
+              "type": "number",
+              "minimum": 0
+            },
+            "samples": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8192
+            },
+            "use_for_bell": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "temperature_k",
+            "samples"
+          ],
+          "additionalProperties": false
+        },
+        "aod": {
+          "type": "object",
+          "properties": {
+            "relay_component": {
+              "type": "string",
+              "minLength": 1
+            },
+            "axes_lab": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "angular_magnification": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "acoustic_velocity_m_s": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "max_abs_offset_hz": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "offsets_hz": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "relay_component",
+            "axes_lab",
+            "angular_magnification",
+            "acoustic_velocity_m_s",
+            "max_abs_offset_hz",
+            "offsets_hz",
+            "source"
+          ],
+          "additionalProperties": false
+        },
+        "depth_reference": {
+          "type": "object",
+          "properties": {
+            "power_w": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "waist_m": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "power_w",
+            "waist_m"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "beam_id",
+        "depth_k",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_xyz_m": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "science_xyz_m": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "tube_faces_y_m": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "tube_radius_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "source_sigma_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "speed_y_m_s": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "speed_sigma_m_s": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "transverse_sigma_m_s": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "bore_samples": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 2001
+        },
+        "samples": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "mot_radius_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "capture_speed_m_s": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "mot_loss_hz": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "source_flux_s": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "per_mot_atom_capture": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "hardware": {
+          "type": "object",
+          "required": [
+            "source_cell_m",
+            "science_cell_m",
+            "tube_outer_radius_m",
+            "viewport_outer_radius_m"
+          ],
+          "properties": {
+            "source_cell_m": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "science_cell_m": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "tube_outer_radius_m": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "viewport_outer_radius_m": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "source",
+        "source_xyz_m",
+        "science_xyz_m",
+        "tube_faces_y_m",
+        "tube_radius_m",
+        "source_sigma_m",
+        "speed_y_m_s",
+        "speed_sigma_m_s",
+        "transverse_sigma_m_s",
+        "bore_samples",
+        "samples",
+        "mot_radius_m",
+        "capture_speed_m_s",
+        "mot_loss_hz",
+        "source_flux_s",
+        "per_mot_atom_capture",
+        "hardware"
+      ],
+      "additionalProperties": false
+    },
+    "d_bell": {
+      "type": "object",
+      "required": [
+        "reference",
+        "occupancy",
+        "transport",
+        "move_duration_s"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "reference": {"type": "string", "minLength": 1},
+        "occupancy": {"type": "string", "minLength": 1},
+        "transport": {"type": "string", "minLength": 1},
+        "move_duration_s": {"type": "number", "exclusiveMinimum": 0},
+        "allow_detours": {"type": "boolean"},
+        "strategy": {"type": "string", "minLength": 1},
+        "device": {"enum": ["continuous", "AOM", "EOM", "SLM"]},
+        "frames": {"type": "integer", "minimum": 1},
+        "loading_mode": {"enum": ["fixture", "preloaded"]},
+        "devices": {"type": "string", "minLength": 1},
+        "nominal_70s": {"type": "string", "minLength": 1},
+        "thermal_70s": {
+          "type": "object",
+          "required": ["candidate", "direct", "spectra"],
+          "additionalProperties": false,
+          "properties": {
+            "candidate": {"type": "string", "minLength": 1},
+            "direct": {"type": "string", "minLength": 1},
+            "spectra": {"type": "string", "minLength": 1},
+            "short_range": {"type": "string", "minLength": 1}
+          }
+        },
+        "temperature_override_uK": {"type": "number", "exclusiveMinimum": 0},
+        "ce_experiment": {"type": "string", "minLength": 1}
+      },
+      "allOf": [
+        {"not": {"required": ["strategy", "allow_detours"]}},
+        {"not": {"required": ["nominal_70s", "thermal_70s"]}}
+      ]
+    },
+    "d_transport": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "model",
+        "physical_parameters",
+        "parameter_sources",
+        "schedule",
+        "precision"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {"const": "neutral_atom/d-transport-config-v1"},
+        "model": {"const": "classical_2d_independent_gaussian_traps"},
+        "physical_parameters": {
+          "type": "object",
+          "required": ["mass_kg", "trap_depth_k", "waist_m", "temperature_k"],
+          "additionalProperties": false,
+          "properties": {
+            "mass_kg": {"type": "number", "exclusiveMinimum": 0},
+            "trap_depth_k": {"type": "number", "exclusiveMinimum": 0},
+            "waist_m": {"type": "number", "exclusiveMinimum": 0},
+            "temperature_k": {"type": "number", "minimum": 0}
+          }
+        },
+        "parameter_sources": {
+          "type": "object",
+          "additionalProperties": {"type": "string", "minLength": 1}
+        },
+        "schedule": {
+          "type": "object",
+          "required": ["move_duration_s", "gate_hold_s"],
+          "additionalProperties": false,
+          "properties": {
+            "move_duration_s": {"type": "number", "exclusiveMinimum": 0},
+            "gate_hold_s": {"type": "number", "minimum": 0},
+            "reference_distance_m": {"type": "number", "exclusiveMinimum": 0},
+            "settle_per_move_s": {"type": "number", "minimum": 0}
+          }
+        },
+        "precision": {
+          "type": "object",
+          "required": ["samples", "seed", "steps_per_period", "max_steps"],
+          "additionalProperties": false,
+          "properties": {
+            "samples": {"type": "integer", "minimum": 1, "maximum": 8192},
+            "seed": {"type": "integer", "minimum": 0, "maximum": 9223372036854775806},
+            "steps_per_period": {"type": "integer", "minimum": 20, "maximum": 1000},
+            "max_steps": {"type": "integer", "minimum": 1, "maximum": 1000000}
+          }
+        },
+        "optimization": {"type": "object"},
+        "benchmark": {"type": "object"},
+        "independent_validation": {
+          "type": "object",
+          "required": ["samples", "seed"],
+          "additionalProperties": false,
+          "properties": {
+            "samples": {"type": "integer", "minimum": 1, "maximum": 8192},
+            "seed": {"type": "integer", "minimum": 0, "maximum": 9223372036854775806}
+          }
+        },
+        "source_model": {"type": "object"}
+      }
+    },
+    "mapping": {
+      "type": "object",
+      "required": [
+        "schema",
+        "event_ref",
+        "status",
+        "validated",
+        "conditional_on_no_leakage",
+        "source",
+        "method",
+        "survival_probability",
+        "leakage_probability_excluded",
+        "cz_conditional_pauli_probabilities",
+        "cx_conditional_identity_probability",
+        "cx_pauli_labels",
+        "cx_pauli_channel_2",
+        "target_h_conjugation",
+        "assumptions",
+        "excluded",
+        "analytic_checks",
+        "full_channel_mapped",
+        "full_process_qec_status",
+        "integration_review"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "neutral_atom/physical-to-stim-mapping-v1"},
+        "event_ref": {"type": "string", "minLength": 1},
+        "status": {"type": "string", "minLength": 1},
+        "validated": {"type": "boolean"},
+        "conditional_on_no_leakage": {"type": "boolean"},
+        "source": {"type": "string", "minLength": 1},
+        "method": {"type": "string", "minLength": 1},
+        "survival_probability": {"type": "number", "minimum": 0, "maximum": 1},
+        "leakage_probability_excluded": {"type": "number", "minimum": 0, "maximum": 1},
+        "cz_conditional_pauli_probabilities": {
+          "type": "object",
+          "minProperties": 16,
+          "maxProperties": 16,
+          "additionalProperties": {"type": "number", "minimum": 0, "maximum": 1}
+        },
+        "cx_conditional_identity_probability": {"type": "number", "minimum": 0, "maximum": 1},
+        "cx_pauli_labels": {
+          "type": "array",
+          "minItems": 15,
+          "maxItems": 15,
+          "items": {"type": "string", "minLength": 2, "maxLength": 2}
+        },
+        "cx_pauli_channel_2": {
+          "type": "array",
+          "minItems": 15,
+          "maxItems": 15,
+          "items": {"type": "number", "minimum": 0, "maximum": 1}
+        },
+        "target_h_conjugation": {
+          "type": "object",
+          "minProperties": 16,
+          "maxProperties": 16,
+          "additionalProperties": {"type": "string", "minLength": 2, "maxLength": 2}
+        },
+        "assumptions": {"type": "array", "items": {"type": "string"}},
+        "excluded": {"type": "array", "items": {"type": "string"}},
+        "analytic_checks": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0}},
+        "full_channel_mapped": {"type": "boolean"},
+        "full_process_qec_status": {"type": "string", "minLength": 1},
+        "integration_review": {"type": "string", "minLength": 1}
+      }
+    },
+    "shor_config": {
+      "type": "object",
+      "required": ["modulus", "base", "shots", "seed"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "neutral_atom/shor-config-v1"},
+        "modulus": {"type": "integer", "minimum": 15, "maximum": 4095},
+        "base": {"type": "integer", "minimum": 2},
+        "counting_qubits": {"type": "integer", "minimum": 4, "maximum": 24},
+        "qft_architecture": {"enum": ["standard_qpe", "semiclassical_qft"]},
+        "shots": {"type": "integer", "minimum": 1, "maximum": 100000},
+        "seed": {"type": "integer", "minimum": 0, "maximum": 9223372036854775806},
+        "max_multiplier": {"type": "integer", "minimum": 1, "maximum": 16},
+        "noise_scope": {
+          "enum": [
+            "ideal",
+            "qft_only",
+            "beauregard_gate_budget_surrogate",
+            "full_compiled_gate_budget"
+          ]
+        },
+        "physics_run": {"type": ["string", "null"]},
+        "loading_mode": {"enum": ["not_connected", "bernoulli_from_l2"]},
+        "reservoir_sites": {"type": ["integer", "null"], "minimum": 1},
+        "rearrangement_mode": {"enum": ["not_connected", "external_batch_report"]},
+        "rearrangement_report": {"type": ["string", "null"]},
+        "rearrangement_scenario": {"type": ["string", "null"]},
+        "decimal_resource_modulus": {"type": "integer", "minimum": 10000}
+      }
+    }
+  }
+}
